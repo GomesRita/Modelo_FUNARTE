@@ -1,0 +1,49 @@
+services:
+  wordpress:
+    image: wordpress
+    restart: always
+    ports:
+      - 8080:80
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: db_wordpress_user
+      WORDPRESS_DB_PASSWORD: db_wordpress_pass
+      WORDPRESS_DB_NAME: db_wordpress
+    volumes:
+      - wordpress:/var/www/html
+    networks: 
+    - my_network 
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: db_wordpress
+      MYSQL_USER: db_wordpress_user
+      MYSQL_PASSWORD: db_wordpress_pass
+      MYSQL_RANDOM_ROOT_PASSWORD: '1'
+    volumes:
+      - db:/var/lib/mysql
+    networks: 
+      - my_network 
+  elasticsearch: 
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.10.0 
+    container_name: elasticsearch_node 
+    environment: 
+      - discovery.type=single-node 
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m" 
+    volumes: 
+      - es_data:/usr/share/elasticsearch/data 
+    ports: 
+      - "9200:9200" 
+    restart: unless-stopped 
+    networks: 
+      - my_network 
+
+volumes:
+  wordpress:
+  es_data: 
+  db:
+
+networks: 
+  my_network:   
+    driver: bridge 
